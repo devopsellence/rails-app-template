@@ -1,0 +1,21 @@
+# frozen_string_literal: true
+
+require "minitest/autorun"
+require "tmpdir"
+
+class TemplateSmokeTest < Minitest::Test
+  def test_template_generates_devopsellence_files
+    template = File.expand_path("../template.rb", __dir__)
+
+    Dir.mktmpdir("devopsellence-rails-template-") do |dir|
+      app = File.join(dir, "smoke_app")
+      assert system("rails", "new", app, "-d", "postgresql", "-m", template, "--skip-bundle"), "rails new failed"
+
+      assert_path_exists File.join(app, ".mise.toml")
+      assert_path_exists File.join(app, "devopsellence.yml")
+      assert_path_exists File.join(app, ".agents", "skills", "devopsellence-rails-app", "SKILL.md")
+      assert_includes File.read(File.join(app, "Gemfile")), "gem \"pundit\""
+      assert_includes File.read(File.join(app, "devopsellence.yml")), "SOLID_QUEUE_IN_PUMA"
+    end
+  end
+end
