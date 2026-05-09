@@ -3,11 +3,17 @@
 APP_NAME = app_name.tr("_", "-")
 RUBY_VERSION = "3.4"
 NODE_VERSION = "24"
+MISE_AVAILABLE = system("mise", "--version", out: File::NULL, err: File::NULL)
 
 def ensure_gem(name, *args, **options)
   return if File.read("Gemfile").match?(/^\s*gem ["']#{Regexp.escape(name)}["']/)
 
   gem name, *args, **options
+end
+
+def run_mise!(*command)
+  say_status :run, command.join(" ")
+  abort "#{command.join(" ")} failed" unless system(*command)
 end
 
 ensure_gem "tailwindcss-rails"
@@ -35,7 +41,7 @@ file ".mise.toml", <<~TOML
 TOML
 file ".ruby-version", "ruby-#{RUBY_VERSION}\n", force: true
 
-if system("mise", "--version", out: File::NULL, err: File::NULL)
+if MISE_AVAILABLE
   say_status :run, "mise trust .mise.toml"
   say_status :warn, "mise trust failed; run `mise trust` after scaffold" unless system("mise", "trust", ".mise.toml")
 end
@@ -73,6 +79,7 @@ file ".agents/skills/devopsellence-rails-app/SKILL.md", <<~'SKILL'
   3. Add or update focused tests.
   4. Run the narrowest useful command first, then broader checks before handoff:
      - `mise install`
+     - `mise exec -- bundle install`
      - `bin/rails db:prepare`
      - `bin/rails test`
      - `bin/rails test:system` when UI behavior changed
@@ -173,5 +180,9 @@ after_bundle do
     rails_command "solid_cache:install"
     rails_command "solid_cable:install"
     generate "pundit:install"
+    if MISE_AVAILABLE
+      run_mise! "mise", "install"
+      run_mise! "mise", "exec", "--", "bundle", "install"
+    end
   end
 end
