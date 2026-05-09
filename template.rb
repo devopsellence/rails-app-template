@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 APP_NAME = app_name.tr("_", "-")
+RUBY_VERSION = "3.4"
+NODE_VERSION = "24"
 
 def ensure_gem(name, *args, **options)
   return if File.read("Gemfile").match?(/^\s*gem ["']#{Regexp.escape(name)}["']/)
@@ -28,9 +30,15 @@ end
 
 file ".mise.toml", <<~TOML
   [tools]
-  ruby = "3.4"
-  node = "24"
+  ruby = "#{RUBY_VERSION}"
+  node = "#{NODE_VERSION}"
 TOML
+file ".ruby-version", "ruby-#{RUBY_VERSION}\n", force: true
+
+if system("mise", "--version", out: File::NULL, err: File::NULL)
+  say_status :run, "mise trust .mise.toml"
+  say_status :warn, "mise trust failed; run `mise trust` after scaffold" unless system("mise", "trust", ".mise.toml")
+end
 
 file ".agents/skills/devopsellence-rails-app/SKILL.md", <<~'SKILL'
   ---
