@@ -16,6 +16,14 @@ def run_mise!(*command)
   abort "#{command.join(" ")} failed" unless system(*command)
 end
 
+def bundled_with_version
+  lines = File.readlines("Gemfile.lock")
+  marker_index = lines.index { |line| line.strip == "BUNDLED WITH" }
+  return unless marker_index
+
+  lines[marker_index + 1]&.strip
+end
+
 ensure_gem "tailwindcss-rails"
 ensure_gem "bcrypt"
 ensure_gem "pundit"
@@ -182,7 +190,11 @@ after_bundle do
     generate "pundit:install"
     if MISE_AVAILABLE
       run_mise! "mise", "install"
+      if (version = bundled_with_version)
+        run_mise! "mise", "exec", "--", "gem", "install", "bundler", "-v", version
+      end
       run_mise! "mise", "exec", "--", "bundle", "install"
+      run_mise! "mise", "exec", "--", "bundle", "check"
     end
   end
 end

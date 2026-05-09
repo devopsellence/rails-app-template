@@ -5,7 +5,7 @@ Blessed Rails baseline for `devopsellence vibe`.
 ```sh
 rails new my-app \
   -d postgresql \
-  -m https://raw.githubusercontent.com/devopsellence/rails-app-template/v0.1.2/template.rb
+  -m https://raw.githubusercontent.com/devopsellence/rails-app-template/v0.1.3/template.rb
 ```
 
 The template creates a Rails 8.1 app with PostgreSQL, Hotwire, Tailwind, Solid
