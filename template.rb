@@ -30,7 +30,7 @@ def remove_kamal!
   gsub_file "Dockerfile", "Use with Kamal or build'n'run by hand", "Use with devopsellence or build'n'run by hand"
   remove_file "config/deploy.yml"
   remove_file "bin/kamal"
-  FileUtils.rm_rf ".kamal"
+  remove_dir ".kamal"
 end
 
 ensure_gem "tailwindcss-rails"
