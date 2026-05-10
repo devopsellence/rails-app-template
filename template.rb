@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 APP_NAME = app_name.tr("_", "-")
-RUBY_VERSION = "3.4"
+RUBY_VERSION = "4.0.3"
 NODE_VERSION = "24"
 MISE_AVAILABLE = system("mise", "--version", out: File::NULL, err: File::NULL)
 
@@ -81,7 +81,7 @@ file ".agents/skills/devopsellence-rails-app/SKILL.md", <<~'SKILL'
 
   ## Defaults
 
-  - Rails 8.1, Ruby 3.4+, PostgreSQL, Puma, Thruster, Hotwire, Turbo, Stimulus, ERB, importmap, Propshaft, and Tailwind.
+  - Rails 8.1, Ruby 4.0+, PostgreSQL, Puma, Thruster, Hotwire, Turbo, Stimulus, ERB, importmap, Propshaft, and Tailwind.
   - Solid Queue, Solid Cache, and Solid Cable before Redis or Sidekiq.
   - Active Storage with S3-compatible object storage for durable uploads.
   - Built-in Rails authentication with `bcrypt`; use Pundit for authorization.

@@ -12,7 +12,7 @@ class TemplateSmokeTest < Minitest::Test
       assert system("rails", "new", app, "-d", "postgresql", "-m", template, "--skip-bundle"), "rails new failed"
 
       assert_path_exists File.join(app, ".mise.toml")
-      assert_equal "ruby-3.4\n", File.read(File.join(app, ".ruby-version"))
+      assert_equal "ruby-4.0.3\n", File.read(File.join(app, ".ruby-version"))
       assert_path_exists File.join(app, "devopsellence.yml")
       assert_path_exists File.join(app, ".agents", "skills", "devopsellence-rails-app", "SKILL.md")
       gemfile = File.read(File.join(app, "Gemfile"))
