@@ -24,6 +24,15 @@ def bundled_with_version
   lines[marker_index + 1]&.strip
 end
 
+def remove_kamal!
+  gsub_file "Gemfile", /^# Deploy this application anywhere as a Docker container \[https:\/\/kamal-deploy\.org\]\n/, ""
+  gsub_file "Gemfile", /^gem ["']kamal["'], require: false\n/, ""
+  gsub_file "Dockerfile", "Use with Kamal or build'n'run by hand", "Use with devopsellence or build'n'run by hand"
+  remove_file "config/deploy.yml"
+  remove_file "bin/kamal"
+  FileUtils.rm_rf ".kamal"
+end
+
 ensure_gem "tailwindcss-rails"
 ensure_gem "bcrypt"
 ensure_gem "pundit"
@@ -41,6 +50,12 @@ gem_group :development, :test do
   ensure_gem "bundler-audit", require: false
   ensure_gem "rubocop-rails-omakase", require: false
 end
+
+# Rails ships with Kamal by default, but devopsellence is the blessed deploy
+# path for this template. Remove the second deployment system before bundle
+# install and again after Rails' own after-bundle hooks have had a chance to
+# recreate Kamal config/secrets files.
+remove_kamal!
 
 file ".mise.toml", <<~TOML
   [tools]
@@ -196,5 +211,6 @@ after_bundle do
       run_mise! "mise", "exec", "--", "bundle", "install"
       run_mise! "mise", "exec", "--", "bundle", "check"
     end
+    remove_kamal!
   end
 end

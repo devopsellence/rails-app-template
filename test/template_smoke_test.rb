@@ -15,7 +15,15 @@ class TemplateSmokeTest < Minitest::Test
       assert_equal "ruby-3.4\n", File.read(File.join(app, ".ruby-version"))
       assert_path_exists File.join(app, "devopsellence.yml")
       assert_path_exists File.join(app, ".agents", "skills", "devopsellence-rails-app", "SKILL.md")
-      assert_includes File.read(File.join(app, "Gemfile")), "gem \"pundit\""
+      gemfile = File.read(File.join(app, "Gemfile"))
+      dockerfile = File.read(File.join(app, "Dockerfile"))
+
+      assert_includes gemfile, "gem \"pundit\""
+      refute_includes gemfile, "kamal"
+      refute_includes dockerfile, "Kamal"
+      refute_path_exists File.join(app, "config", "deploy.yml")
+      refute_path_exists File.join(app, "bin", "kamal")
+      refute_path_exists File.join(app, ".kamal")
       assert_includes File.read(File.join(app, "devopsellence.yml")), "SOLID_QUEUE_IN_PUMA"
     end
   end
